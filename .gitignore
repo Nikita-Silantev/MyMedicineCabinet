@@ -1,0 +1,27 @@
+# Локальные настройки Android Studio и Gradle
+.idea/
+*.iml
+.gradle/
+.kotlin/
+local.properties
+
+# Результаты сборки и диагностика
+**/build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.hprof
+*.log
+
+# Установочные файлы и ключи подписи
+*.apk
+*.aab
+*.apks
+*.jks
+*.keystore
+keystore.properties
+key.properties
+
+# Файлы операционной системы
+.DS_Store
+Thumbs.db
