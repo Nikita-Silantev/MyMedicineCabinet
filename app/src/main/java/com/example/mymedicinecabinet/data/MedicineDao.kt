@@ -11,8 +11,11 @@ interface MedicineDao {
     @Query("SELECT * FROM medicines ORDER BY expiryDay ASC, name COLLATE NOCASE ASC")
     fun observeAll(): Flow<List<MedicineEntity>>
 
+    @Query("SELECT * FROM medicines WHERE conditionId = :conditionId")
+    suspend fun forCondition(conditionId: Long): List<MedicineEntity>
+
     @Upsert
-    suspend fun save(medicine: MedicineEntity)
+    suspend fun save(medicine: MedicineEntity): Long
 
     @Delete
     suspend fun delete(medicine: MedicineEntity)
