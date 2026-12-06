@@ -2,5 +2,5 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:id="@+id/nav_home" android:icon="@drawable/ic_home" android:title="Главная" />
     <item android:id="@+id/nav_inventory" android:icon="@drawable/ic_medicines" android:title="Аптечка" />
-    <item android:id="@+id/nav_personal" android:icon="@drawable/ic_personal" android:title="Личное" />
+    <item android:id="@+id/nav_personal" android:icon="@drawable/ic_personal" android:title="Своё" />
 </menu>
