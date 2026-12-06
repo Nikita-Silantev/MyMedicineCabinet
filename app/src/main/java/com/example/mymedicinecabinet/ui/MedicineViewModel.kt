@@ -56,6 +56,7 @@ class MedicineViewModel(application: Application) : AndroidViewModel(application
         scheduleStartDay: Long? = null,
         scheduleTimes: String = "",
         customDates: Map<Long, Int> = emptyMap(),
+        tagColor: String = "YELLOW",
     ): String? {
         val cleanName = name.trim()
         val quantity = quantityText.trim().toIntOrNull()
@@ -80,6 +81,7 @@ class MedicineViewModel(application: Application) : AndroidViewModel(application
             intervalDays = intervalDays,
             scheduleStartDay = scheduleStartDay,
             scheduleTimes = scheduleTimes,
+            tagColor = tagColor,
         )
         val oldPhotoPath = find(id)?.photoPath
         viewModelScope.launch(Dispatchers.IO) { repository.save(medicine, customDates, oldPhotoPath) }

@@ -18,6 +18,7 @@ import com.example.mymedicinecabinet.ui.InventoryFragment
 import com.example.mymedicinecabinet.ui.MedicineFormFragment
 import com.example.mymedicinecabinet.ui.ConditionsFragment
 import com.example.mymedicinecabinet.ui.ConditionDetailFragment
+import com.example.mymedicinecabinet.ui.ReadinessFragment
 import com.example.mymedicinecabinet.ui.MedicineViewModel
 import com.example.mymedicinecabinet.notifications.ReminderScheduler
 import com.google.android.material.bottomnavigation.BottomNavigationView
@@ -74,6 +75,13 @@ class MainActivity : AppCompatActivity() {
         supportFragmentManager.commit {
             replace(R.id.fragment_container, ConditionDetailFragment.newInstance(conditionId))
             addToBackStack("condition_detail")
+        }
+    }
+
+    fun openReadiness() {
+        supportFragmentManager.commit {
+            replace(R.id.fragment_container, ReadinessFragment())
+            addToBackStack("readiness")
         }
     }
 

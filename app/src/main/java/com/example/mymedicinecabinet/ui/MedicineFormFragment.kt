@@ -2,6 +2,7 @@ package com.example.mymedicinecabinet.ui
 
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
+import android.content.res.ColorStateList
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
@@ -19,11 +20,14 @@ import com.example.mymedicinecabinet.R
 import com.example.mymedicinecabinet.data.MedicineEntity
 import com.example.mymedicinecabinet.data.MedicinePhotoStore
 import com.example.mymedicinecabinet.domain.DayNumbers
+import com.example.mymedicinecabinet.domain.MedicineTag
 import com.example.mymedicinecabinet.domain.ScheduleMode
 import com.example.mymedicinecabinet.domain.encodeTimes
 import com.example.mymedicinecabinet.domain.formatTime
 import com.example.mymedicinecabinet.domain.parseTimes
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.chip.Chip
+import com.google.android.material.chip.ChipGroup
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.textfield.TextInputEditText
 import java.io.File
@@ -39,6 +43,7 @@ class MedicineFormFragment : Fragment(R.layout.fragment_medicine_form) {
     private var cameraFile: File? = null
     private var cameraUri: Uri? = null
     private var selectedMode = ScheduleMode.DAILY
+    private var selectedTag = MedicineTag.YELLOW
     private val dailyTimes = mutableListOf(12 * 60)
     private var intervalDays = 2
     private var intervalStartDay = DayNumbers.today()
@@ -114,6 +119,7 @@ class MedicineFormFragment : Fragment(R.layout.fragment_medicine_form) {
             save.isEnabled = true
         }
         renderPersonal(view)
+        renderTags(view)
         dateButton.setOnClickListener {
             pickDay(expiryDay ?: DayNumbers.today()) { selected ->
                 expiryDay = selected
@@ -144,6 +150,7 @@ class MedicineFormFragment : Fragment(R.layout.fragment_medicine_form) {
                     else -> ""
                 },
                 customDates = if (mode == ScheduleMode.CUSTOM) customDates.toMap() else emptyMap(),
+                tagColor = selectedTag.name,
             )
             if (error == null) {
                 committed = true
@@ -153,6 +160,23 @@ class MedicineFormFragment : Fragment(R.layout.fragment_medicine_form) {
                 text = error
                 isVisible = true
             }
+        }
+    }
+
+    private fun renderTags(view: View) {
+        val group = view.findViewById<ChipGroup>(R.id.form_tags)
+        group.removeAllViews()
+        MedicineTag.entries.forEach { tag ->
+            val chip = Chip(requireContext()).apply {
+                id = View.generateViewId()
+                text = tag.title
+                isCheckable = true
+                isChecked = tag == selectedTag
+                chipBackgroundColor = ColorStateList.valueOf(requireContext().getColor(tag.color))
+                setTextColor(requireContext().getColor(R.color.white))
+                setOnClickListener { selectedTag = tag }
+            }
+            group.addView(chip)
         }
     }
 
@@ -289,6 +313,8 @@ class MedicineFormFragment : Fragment(R.layout.fragment_medicine_form) {
         view.findViewById<TextInputEditText>(R.id.form_unit).setText(medicine.unit)
         view.findViewById<TextInputEditText>(R.id.form_note).setText(medicine.note)
         catalogKey = medicine.catalogKey
+        selectedTag = MedicineTag.from(medicine.tagColor)
+        renderTags(view)
         conditionId = medicine.conditionId
         expiryDay = medicine.expiryDay
         view.findViewById<MaterialButton>(R.id.form_expiry).text = "Годен до ${DayNumbers.format(medicine.expiryDay)}"
@@ -315,6 +341,7 @@ class MedicineFormFragment : Fragment(R.layout.fragment_medicine_form) {
         photoPath = state.getString(STATE_PHOTO)
         originalPhotoPath = state.getString(STATE_ORIGINAL_PHOTO)
         selectedMode = runCatching { ScheduleMode.valueOf(state.getString(STATE_MODE).orEmpty()) }.getOrDefault(ScheduleMode.DAILY)
+        selectedTag = MedicineTag.from(state.getString(STATE_TAG).orEmpty())
         dailyTimes.clear()
         dailyTimes.addAll(state.getIntArray(STATE_DAILY)?.toList().orEmpty())
         intervalStartDay = state.getLong(STATE_START, DayNumbers.today())
@@ -334,6 +361,7 @@ class MedicineFormFragment : Fragment(R.layout.fragment_medicine_form) {
         outState.putString(STATE_PHOTO, photoPath)
         outState.putString(STATE_ORIGINAL_PHOTO, originalPhotoPath)
         outState.putString(STATE_MODE, selectedMode.name)
+        outState.putString(STATE_TAG, selectedTag.name)
         outState.putIntArray(STATE_DAILY, dailyTimes.toIntArray())
         outState.putLong(STATE_START, intervalStartDay)
         outState.putInt(STATE_INTERVAL_TIME, intervalTime)
@@ -355,6 +383,7 @@ class MedicineFormFragment : Fragment(R.layout.fragment_medicine_form) {
         private const val STATE_PHOTO = "photo"
         private const val STATE_ORIGINAL_PHOTO = "original_photo"
         private const val STATE_MODE = "mode"
+        private const val STATE_TAG = "tag"
         private const val STATE_DAILY = "daily_times"
         private const val STATE_START = "start_day"
         private const val STATE_INTERVAL_TIME = "interval_time"

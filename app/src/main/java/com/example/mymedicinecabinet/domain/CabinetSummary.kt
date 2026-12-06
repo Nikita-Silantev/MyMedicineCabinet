@@ -33,7 +33,7 @@ fun summarize(
         expiringSoon = statuses.count { it == MedicineStatus.EXPIRING_SOON },
         expired = statuses.count { it == MedicineStatus.EXPIRED },
         empty = statuses.count { it == MedicineStatus.EMPTY },
-        seasonReady = catalog.count { item -> medicines.any { it.matches(item) && isAvailable(it, today) } },
+        seasonReady = catalog.count { item -> medicines.any { it.conditionId == null && it.matches(item) && isAvailable(it, today) } },
         seasonTotal = catalog.size,
     )
 }

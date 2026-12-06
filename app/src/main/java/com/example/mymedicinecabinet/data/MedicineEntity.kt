@@ -1,6 +1,7 @@
 package com.example.mymedicinecabinet.data
 
 import androidx.room.Entity
+import androidx.room.ColumnInfo
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -32,4 +33,7 @@ data class MedicineEntity(
     val scheduleStartDay: Long? = null,
     /** Минуты от начала суток через запятую; для DAILY допускается несколько значений. */
     val scheduleTimes: String = "",
+    /** Один из пяти пользовательских цветовых тегов. */
+    @ColumnInfo(defaultValue = "'YELLOW'")
+    val tagColor: String = "YELLOW",
 )

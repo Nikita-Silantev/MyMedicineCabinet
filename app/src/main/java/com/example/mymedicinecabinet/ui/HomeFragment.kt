@@ -27,6 +27,9 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        view.findViewById<MaterialButton>(R.id.open_readiness).setOnClickListener {
+            (requireActivity() as MainActivity).openReadiness()
+        }
         viewModel.medicines.observe(viewLifecycleOwner) { render(view, it) }
     }
 
@@ -49,8 +52,8 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         val list = view.findViewById<LinearLayout>(R.id.recommendation_list)
         list.removeAllViews()
         SeasonalCatalog.items(season).forEach { item ->
-            val match = medicines.firstOrNull { it.matches(item) && isAvailable(it, today) }
-            val old = medicines.firstOrNull { it.matches(item) }
+            val match = medicines.firstOrNull { it.conditionId == null && it.matches(item) && isAvailable(it, today) }
+            val old = medicines.firstOrNull { it.conditionId == null && it.matches(item) }
             val card = LayoutInflater.from(requireContext()).inflate(R.layout.item_recommendation, list, false)
             card.findViewById<TextView>(R.id.recommendation_name).text = item.name
             card.findViewById<TextView>(R.id.recommendation_status).text = when {

@@ -9,4 +9,9 @@
     <color name="text_primary">#25272B</color>
     <color name="text_muted">#6E727A</color>
     <color name="border_soft">#F2DDE1</color>
+    <color name="tag_red">#D44952</color>
+    <color name="tag_yellow">#E9B63D</color>
+    <color name="tag_green">#4AA878</color>
+    <color name="tag_blue">#518BCB</color>
+    <color name="tag_purple">#9271BC</color>
 </resources>

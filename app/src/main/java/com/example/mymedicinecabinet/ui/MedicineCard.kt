@@ -1,6 +1,7 @@
 package com.example.mymedicinecabinet.ui
 
 import android.view.LayoutInflater
+import android.graphics.drawable.GradientDrawable
 import android.view.View
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -14,6 +15,7 @@ import com.example.mymedicinecabinet.data.MedicineEntity
 import com.example.mymedicinecabinet.data.PlannedDoseEntity
 import com.example.mymedicinecabinet.domain.DayNumbers
 import com.example.mymedicinecabinet.domain.MedicineStatus
+import com.example.mymedicinecabinet.domain.MedicineTag
 import com.example.mymedicinecabinet.domain.scheduleSummary
 import com.example.mymedicinecabinet.domain.statusOf
 import com.google.android.material.button.MaterialButton
@@ -29,6 +31,14 @@ object MedicineCard {
     ) {
         val card = LayoutInflater.from(fragment.requireContext()).inflate(R.layout.item_medicine, list, false)
         card.findViewById<TextView>(R.id.medicine_name).text = medicine.name
+        val tag = MedicineTag.from(medicine.tagColor)
+        card.findViewById<TextView>(R.id.medicine_tag).apply {
+            text = tag.title
+            background = GradientDrawable().apply {
+                setColor(fragment.requireContext().getColor(tag.color))
+                cornerRadius = 30f
+            }
+        }
         card.findViewById<TextView>(R.id.medicine_details).text =
             "Остаток: ${medicine.quantity} ${medicine.unit}  •  до ${DayNumbers.format(medicine.expiryDay)}"
         card.findViewById<TextView>(R.id.medicine_personal_badge).apply {
