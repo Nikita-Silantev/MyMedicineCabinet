@@ -2,4 +2,11 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="medical_red">#C9233B</color>
+    <color name="medical_red_dark">#A61D31</color>
+    <color name="red_pale">#FFF0F2</color>
+    <color name="background_soft">#FFF8F8</color>
+    <color name="text_primary">#25272B</color>
+    <color name="text_muted">#6E727A</color>
+    <color name="border_soft">#F2DDE1</color>
 </resources>

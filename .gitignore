@@ -4,6 +4,7 @@
 .gradle/
 .kotlin/
 local.properties
+Plan.md
 
 # Результаты сборки и диагностика
 **/build/

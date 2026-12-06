@@ -1,0 +1,22 @@
+package com.example.mymedicinecabinet.data
+
+import androidx.room.Dao
+import androidx.room.Delete
+import androidx.room.Query
+import androidx.room.Upsert
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface MedicineDao {
+    @Query("SELECT * FROM medicines ORDER BY expiryDay ASC, name COLLATE NOCASE ASC")
+    fun observeAll(): Flow<List<MedicineEntity>>
+
+    @Upsert
+    suspend fun save(medicine: MedicineEntity)
+
+    @Delete
+    suspend fun delete(medicine: MedicineEntity)
+
+    @Query("UPDATE medicines SET quantity = MAX(0, quantity + :delta) WHERE id = :id")
+    suspend fun changeQuantity(id: Long, delta: Int)
+}
