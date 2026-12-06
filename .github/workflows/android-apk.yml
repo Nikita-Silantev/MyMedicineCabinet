@@ -1,0 +1,63 @@
+name: Сборка APK
+
+on:
+  push:
+    branches: [dev, main]
+  pull_request:
+    branches: [dev, main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Получить код
+        uses: actions/checkout@v4
+      - name: Установить Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Подготовить Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Установить платформу Android
+        run: sdkmanager 'platforms;android-37'
+      - name: Подготовить Gradle
+        uses: gradle/actions/setup-gradle@v4
+      - name: Восстановить подпись тестовых сборок
+        if: github.event_name == 'push'
+        env:
+          DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
+        run: |
+          test -n "$DEBUG_KEYSTORE_BASE64"
+          mkdir -p "$HOME/.android"
+          printf '%s' "$DEBUG_KEYSTORE_BASE64" | base64 --decode > "$HOME/.android/debug.keystore"
+      - name: Проверить и собрать APK
+        run: ./gradlew testDebugUnitTest assembleDebug
+      - name: Сохранить APK проверки PR
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: MyMedicineCabinet-pr-${{ github.event.number }}
+          path: app/build/outputs/apk/debug/app-debug.apk
+      - name: Опубликовать APK ветки
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          tag="${BRANCH}-latest"
+          apk="MyMedicineCabinet-${BRANCH}.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "$apk"
+          gh release delete "$tag" --yes --cleanup-tag || true
+          if [ "$BRANCH" = dev ]; then
+            gh release create "$tag" "$apk" --target "$GITHUB_SHA" --title "Тестовая сборка dev" --notes "Автоматическая сборка ветки dev: $GITHUB_SHA" --prerelease
+          else
+            gh release create "$tag" "$apk" --target "$GITHUB_SHA" --title "Сборка main" --notes "Автоматическая сборка ветки main: $GITHUB_SHA"
+          fi
