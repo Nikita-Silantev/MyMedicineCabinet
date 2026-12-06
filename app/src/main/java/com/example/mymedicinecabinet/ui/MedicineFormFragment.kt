@@ -148,6 +148,7 @@ class MedicineFormFragment : Fragment(R.layout.fragment_medicine_form) {
             if (error == null) {
                 committed = true
                 close()
+                if (conditionId != null) (requireActivity() as MainActivity).askForExactReminders()
             } else view.findViewById<TextView>(R.id.form_error).apply {
                 text = error
                 isVisible = true

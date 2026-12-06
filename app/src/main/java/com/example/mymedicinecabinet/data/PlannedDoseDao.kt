@@ -11,6 +11,9 @@ interface PlannedDoseDao {
     @Query("SELECT * FROM planned_doses ORDER BY day, minuteOfDay")
     fun observeAll(): Flow<List<PlannedDoseEntity>>
 
+    @Query("SELECT * FROM planned_doses")
+    suspend fun all(): List<PlannedDoseEntity>
+
     @Query("SELECT * FROM planned_doses WHERE medicineId = :medicineId ORDER BY day, minuteOfDay")
     suspend fun forMedicine(medicineId: Long): List<PlannedDoseEntity>
 
