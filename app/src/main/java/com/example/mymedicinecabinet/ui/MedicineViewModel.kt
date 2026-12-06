@@ -9,12 +9,13 @@ import com.example.mymedicinecabinet.data.MedicineEntity
 import com.example.mymedicinecabinet.data.MedicineRepository
 import com.example.mymedicinecabinet.data.ConditionEntity
 import com.example.mymedicinecabinet.domain.ScheduleMode
+import com.example.mymedicinecabinet.notifications.ReminderScheduler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 class MedicineViewModel(application: Application) : AndroidViewModel(application) {
     private val database = AppDatabase.get(application)
-    private val repository = MedicineRepository(database)
+    private val repository = MedicineRepository(database, application)
     private val conditionDao = database.conditionDao()
     val medicines = repository.medicines.asLiveData()
     val conditions = conditionDao.observeAll().asLiveData()
@@ -35,6 +36,7 @@ class MedicineViewModel(application: Application) : AndroidViewModel(application
             val photos = database.medicineDao().forCondition(condition.id).mapNotNull { it.photoPath }
             conditionDao.delete(condition)
             photos.forEach { java.io.File(it).delete() }
+            ReminderScheduler.reconcile(getApplication())
         }
     }
 

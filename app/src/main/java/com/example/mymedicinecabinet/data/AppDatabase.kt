@@ -7,11 +7,12 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-@Database(entities = [ConditionEntity::class, MedicineEntity::class, PlannedDoseEntity::class], version = 2, exportSchema = true)
+@Database(entities = [ConditionEntity::class, MedicineEntity::class, PlannedDoseEntity::class, DoseResponseEntity::class], version = 3, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun medicineDao(): MedicineDao
     abstract fun conditionDao(): ConditionDao
     abstract fun plannedDoseDao(): PlannedDoseDao
+    abstract fun doseResponseDao(): DoseResponseDao
 
     companion object {
         @Volatile private var instance: AppDatabase? = null
@@ -29,12 +30,19 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS dose_responses (medicineId INTEGER NOT NULL, day INTEGER NOT NULL, minuteOfDay INTEGER NOT NULL, taken INTEGER NOT NULL, PRIMARY KEY(medicineId, day, minuteOfDay), FOREIGN KEY(medicineId) REFERENCES medicines(id) ON UPDATE NO ACTION ON DELETE CASCADE)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_dose_responses_medicineId ON dose_responses (medicineId)")
+            }
+        }
+
         fun get(context: Context): AppDatabase = instance ?: synchronized(this) {
             instance ?: Room.databaseBuilder(
                 context.applicationContext,
                 AppDatabase::class.java,
                 "my_medicine_cabinet.db",
-            ).addMigrations(MIGRATION_1_2).build().also { instance = it }
+            ).addMigrations(MIGRATION_1_2, MIGRATION_2_3).build().also { instance = it }
         }
     }
 }
